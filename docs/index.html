@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VulnScope Local — Defensive Vulnerability &amp; Configuration Auditor</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>VulnScope Local</h1>
+          <p class="subtitle">Defensive Vulnerability &amp; Configuration Auditor</p>
+        </div>
+      </div>
+      <div class="topbar-badges">
+        <span class="scope-pill" title="Backend enforces loopback-only targeting and blocks external redirects">
+          <span class="dot"></span> Loopback-Only Scope
+        </span>
+        <span class="meta-pill">Read-Only Assessment</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Scan Control Panel -->
+      <section class="panel scan-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Run Security Audit</h2>
+            <p class="muted">Select an assessment mode below. External hosts are strictly blocked to keep testing ethical and safe.</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Scan modes">
+            <button class="tab active" data-mode="demo" role="tab" aria-selected="true">Demo</button>
+            <button class="tab" data-mode="ports" role="tab" aria-selected="false">Local Ports</button>
+            <button class="tab" data-mode="web" role="tab" aria-selected="false">Local Web App</button>
+            <button class="tab" data-mode="inventory" role="tab" aria-selected="false">Software Inventory</button>
+          </div>
+        </div>
+
+        <form id="scan-form" class="scan-form">
+          <div class="mode-pane active" data-pane="demo">
+            <div class="info-banner">
+              <strong>Offline Simulated Dataset:</strong> Runs immediately with no network traffic. Demonstrates open port risk ratings, missing HTTP security headers, and outdated software checks.
+            </div>
+          </div>
+
+          <div class="mode-pane" data-pane="ports">
+            <div class="form-grid">
+              <label>
+                <span>Localhost Host</span>
+                <input id="ports-host" type="text" value="127.0.0.1" placeholder="127.0.0.1 or localhost">
+              </label>
+              <label>
+                <span>Ports (optional, comma-separated)</span>
+                <input id="ports-list" type="text" placeholder="Leave blank for common ports (21, 22, 80, 443, 3306, ...)">
+              </label>
+            </div>
+          </div>
+
+          <div class="mode-pane" data-pane="web">
+            <div class="form-grid">
+              <label class="span-2">
+                <span>Local Web App URL</span>
+                <input id="web-url" type="text" value="http://127.0.0.1:8080" placeholder="http://127.0.0.1:8000">
+              </label>
+              <label class="checkbox-row">
+                <input id="web-insecure-tls" type="checkbox">
+                <span>Allow self-signed certificate for local <code>https://localhost</code> dev servers</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="mode-pane" data-pane="inventory">
+            <div class="inventory-controls">
+              <p class="muted">Compare installed software versions against the local baseline (<span id="baseline-count">13</span> products tracked).</p>
+              <div class="btn-group">
+                <button type="button" class="btn btn-secondary btn-sm" id="add-inv-row">+ Add Row</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="load-sample-inv">Load Sample</button>
+              </div>
+            </div>
+            <div id="inventory-rows" class="inventory-rows"></div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="run-scan-btn">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Run Audit</span>
+            </button>
+            <div id="status-message" class="status-message" role="status"></div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Results Dashboard -->
+      <section id="results-section" class="results-section">
+        <div class="overview-grid">
+          <div class="panel posture-card">
+            <div class="posture-gauge-wrap">
+              <svg viewBox="0 0 120 120" class="posture-gauge" aria-hidden="true">
+                <circle cx="60" cy="60" r="50" class="gauge-track"/>
+                <circle cx="60" cy="60" r="50" class="gauge-fill" id="gauge-fill"/>
+              </svg>
+              <div class="gauge-center">
+                <span id="posture-score" class="gauge-score">--</span>
+                <span class="gauge-label">Score</span>
+              </div>
+            </div>
+            <div class="posture-info">
+              <span class="eyebrow">Overall Posture</span>
+              <h3 id="posture-title">No scan run yet</h3>
+              <p id="posture-meta" class="muted">Run a demo or localhost audit to inspect findings.</p>
+              <div class="export-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="export-json" disabled>JSON</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="export-md" disabled>Markdown</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="export-html" disabled>HTML</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="severity-cards" id="severity-cards">
+            <button type="button" class="sev-card sev-critical" data-sev="Critical">
+              <span class="sev-name">Critical</span>
+              <span class="sev-num" id="count-Critical">0</span>
+            </button>
+            <button type="button" class="sev-card sev-high" data-sev="High">
+              <span class="sev-name">High</span>
+              <span class="sev-num" id="count-High">0</span>
+            </button>
+            <button type="button" class="sev-card sev-medium" data-sev="Medium">
+              <span class="sev-name">Medium</span>
+              <span class="sev-num" id="count-Medium">0</span>
+            </button>
+            <button type="button" class="sev-card sev-low" data-sev="Low">
+              <span class="sev-name">Low</span>
+              <span class="sev-num" id="count-Low">0</span>
+            </button>
+            <button type="button" class="sev-card sev-info" data-sev="Info">
+              <span class="sev-name">Info</span>
+              <span class="sev-num" id="count-Info">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Distribution Bar + Findings -->
+        <section class="panel">
+          <div class="panel-header findings-header">
+            <div>
+              <h2>Findings <span id="findings-count-badge" class="count-pill">0</span></h2>
+              <p class="muted">Click any severity card above or use filters below to focus on specific issues.</p>
+            </div>
+            <div class="filters">
+              <input id="search-input" type="search" placeholder="Search findings, fixes...">
+              <select id="category-filter" aria-label="Filter by category">
+                <option value="">All Categories</option>
+              </select>
+              <button type="button" class="btn btn-ghost btn-sm" id="clear-filters">Reset</button>
+            </div>
+          </div>
+
+          <div class="dist-bar" id="dist-bar" aria-label="Severity distribution"></div>
+          <div id="findings-list" class="findings-list">
+            <div class="empty-state">No findings to display yet.</div>
+          </div>
+        </section>
+
+        <!-- Bottom Grid: History + Baseline + Learning -->
+        <div class="bottom-grid">
+          <section class="panel">
+            <div class="panel-header compact">
+              <h3>Recent Runs</h3>
+              <button type="button" class="btn btn-ghost btn-sm" id="clear-history">Clear</button>
+            </div>
+            <div id="history-list" class="history-list">
+              <p class="muted">Saved locally in your browser so you can compare before and after fixes.</p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header compact">
+              <h3>Assessment Workflow</h3>
+            </div>
+            <ol class="lifecycle-list">
+              <li><strong>Scope:</strong> Lock targets strictly to authorized systems (localhost here).</li>
+              <li><strong>Discover:</strong> Identify listening services and exposed software versions.</li>
+              <li><strong>Assess:</strong> Audit defensive headers, cookies, CORS, and TLS config.</li>
+              <li><strong>Prioritize:</strong> Rank issues from Critical to Info based on impact.</li>
+              <li><strong>Remediate:</strong> Apply fixes, re-scan, and verify posture improved.</li>
+            </ol>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-header compact">
+            <h3>Tracked Outdated-Software Baseline</h3>
+            <span class="muted small">Educational reference (verify against official advisories or NVD/OSV)</span>
+          </div>
+          <div class="table-wrap">
+            <table class="baseline-table">
+              <thead>
+                <tr>
+                  <th>Software</th>
+                  <th>Min Recommended Version</th>
+                  <th>Severity if Outdated</th>
+                  <th>Advisory Link</th>
+                </tr>
+              </thead>
+              <tbody id="baseline-tbody">
+                <tr><td colspan="4" class="muted">Loading baseline...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>VulnScope Local — Educational Defensive Mini-Project. Read-only checks only; no exploits, fuzzing, or external scanning.</p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

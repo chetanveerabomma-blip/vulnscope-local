@@ -1,0 +1,112 @@
+{
+  "_meta": {
+    "description": "Educational baseline of minimum recommended software versions for defensive local auditing. Not a live CVE feed—always verify against official vendor advisories or NVD/OSV.",
+    "last_updated": "2026-01"
+  },
+  "software": {
+    "apache": {
+      "display_name": "Apache HTTP Server",
+      "aliases": ["apache", "httpd"],
+      "min_safe_version": "2.4.59",
+      "severity": "High",
+      "reference": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "remediation": "Upgrade Apache HTTP Server to the latest stable 2.4.x release and disable ServerTokens version disclosure."
+    },
+    "nginx": {
+      "display_name": "nginx",
+      "aliases": ["nginx"],
+      "min_safe_version": "1.26.0",
+      "severity": "Medium",
+      "reference": "https://nginx.org/en/security_advisories.html",
+      "remediation": "Upgrade nginx to a current stable or mainline release and set 'server_tokens off;'."
+    },
+    "openssh": {
+      "display_name": "OpenSSH",
+      "aliases": ["openssh"],
+      "min_safe_version": "9.8.0",
+      "severity": "High",
+      "reference": "https://www.openssh.com/security.html",
+      "remediation": "Upgrade OpenSSH via your OS package manager, disable password auth where possible, and restrict SSH access."
+    },
+    "openssl": {
+      "display_name": "OpenSSL",
+      "aliases": ["openssl"],
+      "min_safe_version": "3.0.14",
+      "severity": "High",
+      "reference": "https://openssl-library.org/news/vulnerabilities/",
+      "remediation": "Upgrade OpenSSL to a supported 3.x LTS or current branch release."
+    },
+    "php": {
+      "display_name": "PHP",
+      "aliases": ["php"],
+      "min_safe_version": "8.2.20",
+      "severity": "High",
+      "reference": "https://www.php.net/supported-versions.php",
+      "remediation": "Upgrade PHP to a supported release and set 'expose_php = Off' in php.ini."
+    },
+    "python": {
+      "display_name": "Python",
+      "aliases": ["python"],
+      "min_safe_version": "3.11.9",
+      "severity": "Medium",
+      "reference": "https://www.python.org/downloads/",
+      "remediation": "Upgrade to a currently supported Python release and avoid running SimpleHTTP/Werkzeug dev servers in production."
+    },
+    "werkzeug": {
+      "display_name": "Werkzeug",
+      "aliases": ["werkzeug"],
+      "min_safe_version": "3.0.3",
+      "severity": "Medium",
+      "reference": "https://werkzeug.palletsprojects.com/",
+      "remediation": "Upgrade Werkzeug and serve Flask apps behind a production WSGI server (e.g., gunicorn or waitress)."
+    },
+    "express": {
+      "display_name": "Express",
+      "aliases": ["express"],
+      "min_safe_version": "4.19.2",
+      "severity": "Low",
+      "reference": "https://expressjs.com/en/advanced/best-practice-security.html",
+      "remediation": "Upgrade Express and disable the X-Powered-By header using app.disable('x-powered-by') or Helmet."
+    },
+    "node.js": {
+      "display_name": "Node.js",
+      "aliases": ["node.js", "nodejs", "node"],
+      "min_safe_version": "20.15.0",
+      "severity": "Medium",
+      "reference": "https://nodejs.org/en/about/previous-releases",
+      "remediation": "Upgrade to a currently supported Node.js LTS release."
+    },
+    "jquery": {
+      "display_name": "jQuery",
+      "aliases": ["jquery"],
+      "min_safe_version": "3.5.0",
+      "severity": "Medium",
+      "reference": "https://jquery.com/download/",
+      "remediation": "Upgrade jQuery to 3.7.x (or newer) to resolve historical DOM manipulation issues."
+    },
+    "mysql": {
+      "display_name": "MySQL",
+      "aliases": ["mysql"],
+      "min_safe_version": "8.0.37",
+      "severity": "High",
+      "reference": "https://dev.mysql.com/doc/relnotes/mysql/8.0/en/",
+      "remediation": "Upgrade MySQL to the latest patch release and ensure port 3306 is not exposed beyond localhost."
+    },
+    "postgresql": {
+      "display_name": "PostgreSQL",
+      "aliases": ["postgresql", "postgres"],
+      "min_safe_version": "16.3.0",
+      "severity": "High",
+      "reference": "https://www.postgresql.org/support/security/",
+      "remediation": "Upgrade PostgreSQL to the latest minor release and restrict listen_addresses appropriately."
+    },
+    "redis": {
+      "display_name": "Redis",
+      "aliases": ["redis"],
+      "min_safe_version": "7.2.5",
+      "severity": "High",
+      "reference": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/",
+      "remediation": "Upgrade Redis, require authentication (requirepass/ACL), and bind strictly to localhost or a private network."
+    }
+  }
+}
